@@ -1,0 +1,13 @@
+services:
+  cicd-demo-main:
+    build:
+      context: https://github.com/ALSREPO/cicd-docker-portainer-demo.git#main
+      dockerfile: Dockerfile
+    container_name: cicd-demo-main
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Madrid
+      - APP_ENV=main
+      - APP_VERSION=0.1.0
+    ports:
+      - "8103:8000"
