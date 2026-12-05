@@ -6,7 +6,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, alsdb]
+    runs-on: [self-hosted, homelab]
     steps:
       - name: Trigger Portainer webhook for branch
         run: |
