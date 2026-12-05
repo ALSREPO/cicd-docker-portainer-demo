@@ -1,0 +1,31 @@
+name: Deploy to Portainer
+
+on:
+  push:
+    branches: [develop, staging, main]
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, alsdb]
+    steps:
+      - name: Trigger Portainer webhook for branch
+        run: |
+          if [ "${{ github.ref_name }}" = "develop" ]; then
+            WEBHOOK_URL="${{ secrets.PORTAINER_WEBHOOK_DEVELOP }}"
+          elif [ "${{ github.ref_name }}" = "staging" ]; then
+            WEBHOOK_URL="${{ secrets.PORTAINER_WEBHOOK_STAGING }}"
+          elif [ "${{ github.ref_name }}" = "main" ]; then
+            WEBHOOK_URL="${{ secrets.PORTAINER_WEBHOOK_MAIN }}"
+          else
+            echo "Unsupported branch: ${{ github.ref_name }}"
+            exit 1
+          fi
+
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "Webhook secret not configured for ${{ github.ref_name }}"
+            exit 1
+          fi
+
+          curl -fsS -k -X POST "$WEBHOOK_URL"
+          echo ""
+          echo "Triggered deployment webhook for ${{ github.ref_name }}"
