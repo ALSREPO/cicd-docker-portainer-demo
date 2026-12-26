@@ -1,0 +1,18 @@
+name: PR Validation (Docker Build & Pytest)
+
+on:
+  pull_request:
+    branches: [develop, staging, main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t cicd-demo:pr-check .
+
+      - name: Run unit tests inside container
+        run: docker run --rm -e PYTHONPATH=. cicd-demo:pr-check pytest
