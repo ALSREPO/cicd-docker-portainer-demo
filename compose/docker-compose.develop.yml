@@ -11,3 +11,9 @@ services:
       - APP_VERSION=0.1.0-dev
     ports:
       - "8101:8000"
+    networks:
+      - red_publica
+
+networks:
+  red_publica:
+    external: true
