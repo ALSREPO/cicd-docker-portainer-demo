@@ -1,0 +1,48 @@
+name: Branch Flow Validation
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - staging
+      - main
+
+jobs:
+  check-promotion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate promotion path
+        run: |
+          BASE="${{ github.base_ref }}"
+          HEAD="${{ github.head_ref }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          echo "Validating PR from $HEAD ($HEAD_SHA) into $BASE"
+
+          # Permitir ramas hotfix/* directamente hacia staging o main
+          if [[ "$HEAD" == hotfix/* ]]; then
+            echo "Excepción aplicada: rama hotfix detectada ($HEAD). Validación superada."
+            exit 0
+          fi
+
+          if [ "$BASE" = "staging" ]; then
+            git fetch origin develop
+            if [ "$HEAD" != "develop" ] && ! git merge-base --is-ancestor "$HEAD_SHA" origin/develop; then
+              echo "Error: los cambios de $HEAD deben estar integrados en develop antes de pasar a staging."
+              exit 1
+            fi
+          fi
+
+          if [ "$BASE" = "main" ]; then
+            git fetch origin staging
+            if [ "$HEAD" != "staging" ] && ! git merge-base --is-ancestor "$HEAD_SHA" origin/staging; then
+              echo "Error: los cambios de $HEAD deben estar integrados en staging antes de pasar a main."
+              exit 1
+            fi
+          fi
+
+          echo "Validación superada."
